@@ -40,5 +40,5 @@ committed to the repo — they are done once in the UI.
    which outlasts any healthcheck window and would fail the deploy.
 7. Enable public networking only if the router should be reachable from outside
    the project. If it is only consumed by other Railway services, leave it private.
-8. Publish, then add the deploy button to `README.md` using the template code:
-   `[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE)`
+8. Publish, then point the deploy button in `README.md` at the template's URL.
+   It is live at [railway.com/deploy/valhalla](https://railway.com/deploy/valhalla).

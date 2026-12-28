@@ -1,7 +1,41 @@
 # Valhalla on Railway
 
-One-click [Valhalla](https://valhalla.github.io/valhalla/) routing engine — routes,
-matrices, isochrones and map matching over any OpenStreetMap region you point it at.
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/valhalla)
+
+Self-hosted [Valhalla](https://valhalla.github.io/valhalla/) routing engine in one
+click — routes, time/distance matrices, isochrones and map matching over any
+OpenStreetMap region you point it at. An open-source alternative to the Google
+Distance Matrix and Routes APIs, the Mapbox Matrix and Directions APIs, and hosted
+openrouteservice: you pay Railway for the container's CPU, memory and volume, not
+per request, and no API key, quota or matrix-size cap sits between you and the
+router.
+
+## When to use it
+
+- **Matrices for route optimisation.** An NxN time/distance matrix for VROOM,
+  OR-Tools or your own solver, up to 500 locations per request out of the box.
+- **Directions, ETAs and isochrones in your own app**, with no per-request fees.
+- **Map matching** raw GPS traces onto the road network.
+- **Stock Valhalla did not work on Railway.** A 502 from a healthy container,
+  `Exceeded max locations: 20`, or a router other services cannot reach over
+  private networking — each is fixed here; see [What you get](#what-you-get).
+
+Not included: geocoding, map tiles and live traffic data. Valhalla routes over the
+OpenStreetMap road network; pair it with a geocoder and a tile server if you need
+those.
+
+## At a glance
+
+| | |
+| --- | --- |
+| Deploy | [railway.com/deploy/valhalla](https://railway.com/deploy/valhalla) |
+| Image | `ghcr.io/kolebjak/railway-valhalla:latest` (`linux/amd64`, `linux/arm64`) |
+| Engine | Valhalla 3.7.0, upstream [HTTP API](https://valhalla.github.io/valhalla/api/) unchanged |
+| Endpoints | `/route`, `/sources_to_targets`, `/isochrone`, `/trace_route`, `/trace_attributes`, `/optimized_route`, `/locate`, `/height`, `/status` |
+| Default region | Monaco — set `tile_urls` to any `.osm.pbf` extract |
+| Matrix limit | 500 locations, 250,000 pairs (upstream: 50, and 20 for `truck`) |
+| Required | A volume at `/custom_files` |
+| License | MIT |
 
 ## What you get
 
