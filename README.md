@@ -30,7 +30,7 @@ those.
 | --- | --- |
 | Deploy | [railway.com/deploy/valhalla](https://railway.com/deploy/valhalla) |
 | Image | `ghcr.io/kolebjak/railway-valhalla:latest` (`linux/amd64`, `linux/arm64`) |
-| Engine | Valhalla 3.7.0, upstream [HTTP API](https://valhalla.github.io/valhalla/api/) unchanged |
+| Engine | Valhalla 3.9.3, upstream [HTTP API](https://valhalla.github.io/valhalla/api/) unchanged |
 | Endpoints | `/route`, `/sources_to_targets`, `/isochrone`, `/trace_route`, `/trace_attributes`, `/optimized_route`, `/locate`, `/height`, `/status` |
 | Default region | Monaco — set `tile_urls` to any `.osm.pbf` extract |
 | Matrix limit | 500 locations, 250,000 pairs (upstream: 50, and 20 for `truck`) |
@@ -39,7 +39,7 @@ those.
 
 ## What you get
 
-`ghcr.io/valhalla/valhalla-scripted:3.7.0` with an entrypoint that makes it behave
+`ghcr.io/valhalla/valhalla-scripted:3.9.3` with an entrypoint that makes it behave
 on Railway:
 
 - **Binds `$PORT`.** The stock image hardcodes 8002, which Railway will not route to.
@@ -93,6 +93,13 @@ and start in seconds.
 Because of this, **do not set a healthcheck path** on this service — any healthcheck
 window is shorter than a real first tile build, and Railway will kill the deploy
 mid-build.
+
+### Upgrading the image
+
+Tiles built by the previous image (Valhalla 3.7.0) keep working on 3.9.3: the
+service starts on them without a rebuild. Fixes to how tiles are built only show up
+in new tiles. To get them, set `force_rebuild=True` for one deploy, then set it back,
+or every boot rebuilds. The rebuild reuses the extract already on the volume.
 
 ## Configuration
 
@@ -152,8 +159,9 @@ Need vehicle routing (multi-stop optimisation) on top? See the companion
 ## Image
 
 `ghcr.io/kolebjak/railway-valhalla` — built for `linux/amd64` and `linux/arm64` on
-every change to `Dockerfile` or `entrypoint.sh`, and what the Railway template
-deploys. Pull it directly if you would rather not build:
+every change to `Dockerfile` or `entrypoint.sh`, once both have booted with Monaco
+and passed `test.sh`. This is what the Railway template deploys. Pull it directly if
+you would rather not build:
 
 ```bash
 docker run -p 8002:8002 -v valhalla-tiles:/custom_files \

@@ -7,7 +7,7 @@
 #   - fronts the router with a dual-stack listener, since Valhalla's zmq socket
 #     cannot bind IPv6 and Railway's private network is IPv6-only
 # See entrypoint.sh for the reasoning behind each.
-FROM ghcr.io/valhalla/valhalla-scripted:3.7.0
+FROM ghcr.io/valhalla/valhalla-scripted:3.9.3
 
 RUN export DEBIAN_FRONTEND=noninteractive && apt-get update && \
   apt-get install -y --no-install-recommends socat && \

@@ -11,10 +11,10 @@ committed to the repo — they are done once in the UI.
    that name.
 
    The image is built and pushed by `.github/workflows/publish-image.yml` on every
-   change to `Dockerfile` or `entrypoint.sh`. Deploying the image rather than the
-   repo means nobody using the template needs a GitHub connection, no one spends
-   build minutes, and every deploy runs the bytes that were tested here. The GHCR
-   package must be **public** — set that once under the repo's Packages page.
+   change to `Dockerfile` or `entrypoint.sh`, after `test.sh` passes. Deploying the
+   image rather than the repo means nobody using the template needs a GitHub
+   connection, no one spends build minutes, and every deploy runs an image that was
+   tested here. The GHCR package must be **public** — set that once under the repo's Packages page.
 4. **Attach a volume** (right-click the service → *Attach Volume*) with mount path
    `/custom_files`. This is the single most important step: without it, every
    deploy rebuilds tiles from scratch.

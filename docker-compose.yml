@@ -9,7 +9,7 @@ services:
     volumes:
       - valhalla-tiles:/custom_files
     environment:
-      tile_urls: https://download.geofabrik.de/europe/monaco-latest.osm.pbf
+      tile_urls: https://download.openstreetmap.fr/extracts/europe/monaco-latest.osm.pbf
 
 volumes:
   valhalla-tiles:
