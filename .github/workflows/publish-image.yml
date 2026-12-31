@@ -1,9 +1,16 @@
 # Publishes the image the Railway template deploys. Deploying from a prebuilt
-# image means nobody who uses the template needs a GitHub connection, and every
-# deploy runs the exact bytes that were tested here.
+# image means nobody who uses the template needs a GitHub connection, and no tag
+# is pushed until the image has built Monaco and passed test.sh on both platforms.
 name: Publish image
 
 on:
+  # Pull requests run the test job only; nothing is pushed.
+  pull_request:
+    paths:
+      - Dockerfile
+      - entrypoint.sh
+      - test.sh
+      - .github/workflows/publish-image.yml
   push:
     branches: [main]
     paths:
@@ -17,7 +24,45 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+  test:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    name: test (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: railway-valhalla:test
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+      # No tile_urls: this is what a template deploy with nothing set does.
+      - name: Boot with Monaco
+        run: docker run -d --name valhalla -p 8002:8002 -v valhalla-tiles:/custom_files railway-valhalla:test
+
+      - name: Run test.sh
+        run: ./test.sh http://localhost:8002
+
+      - name: Container logs
+        if: always()
+        run: docker logs valhalla
+
   publish:
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -46,6 +91,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
+      # Reuses the layers the test jobs just built and cached.
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -53,5 +99,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=arm64
